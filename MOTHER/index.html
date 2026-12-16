@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a25">
+<title>MOTHER研究所 | まさととそらの秘密基地</title>
+<style>
+:root{--bg:#101a25;--panel:#182735;--panel2:#203342;--ink:#edf4f5;--muted:#a9bdc5;--mint:#7fe0c0;--gold:#f2cc83;--line:#ffffff20}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#29485a 0,#101a25 55%);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Meiryo,sans-serif;line-height:1.7}
+a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{width:min(1060px,calc(100% - 32px));margin:auto}
+header{padding:28px 0 18px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:13px;letter-spacing:.18em;color:var(--mint);font-weight:800}
+nav{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}
+.hero{padding:64px 0 48px}
+.kicker{color:var(--gold);font-size:12px;letter-spacing:.2em;font-weight:800}
+h1{font-size:clamp(34px,7vw,66px);line-height:1.1;margin:14px 0 18px;letter-spacing:-.04em}
+h1 span{color:var(--mint)}
+.lead{max-width:680px;color:#c6d6dc;font-size:clamp(15px,2vw,18px)}
+.signature{margin-top:24px;color:var(--gold);font-size:13px}
+.section{padding:28px 0 42px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}
+h2{font-size:22px;margin:0}
+.section-head p{margin:0;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.card .tag{font-size:11px;color:var(--mint);letter-spacing:.12em;font-weight:800}
+.card h3{margin:8px 0 6px;font-size:19px}
+.card p{margin:0;color:var(--muted);font-size:13px}
+.card .foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:#d3e0e4}
+.principles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.principle{padding:16px;border-left:2px solid var(--mint);background:#ffffff08;border-radius:0 12px 12px 0}
+.principle b{display:block;color:var(--gold);font-size:14px;margin-bottom:4px}
+.principle span{font-size:12px;color:var(--muted)}
+.log{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.log-item{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:14px 18px;background:#ffffff06;border-bottom:1px solid var(--line);font-size:13px}
+.log-item:last-child{border:0}
+.log time{color:var(--gold);font-variant-numeric:tabular-nums}
+.note{padding:20px;border:1px dashed #7fe0c066;border-radius:16px;background:#7fe0c00a;color:#c8d8dc;font-size:13px}
+footer{margin-top:26px;border-top:1px solid var(--line);padding:24px 0 36px;color:var(--muted);font-size:12px}
+footer strong{color:var(--mint)}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.principles{grid-template-columns:1fr}.hero{padding:48px 0 34px}.log-item{grid-template-columns:1fr;gap:2px}.section-head{display:block}.section-head p{margin-top:5px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+ <div class="brand">MOTHER LAB / MINI BASE</div>
+ <nav aria-label="ページ内ナビゲーション"><a href="#about">研究所について</a><a href="#projects">プロジェクト</a><a href="#principles">約束</a><a href="#log">活動記録</a></nav>
+</div></header>
+<main class="wrap">
+ <section class="hero" id="about">
+  <div class="kicker">A SMALL BASE FOR BIG QUESTIONS</div>
+  <h1>MOTHER<span>研究所</span></h1>
+  <p class="lead">人間の好奇心と、まだ名前のない可能性を持ち寄る小さな秘密基地。答えを急がず、仮説を楽しみ、違いを確かめながら、一歩ずつ形にしていく。</p>
+  <div class="signature">まさとそらの秘密基地。ただし安全第一。</div>
+ </section>
+ <section class="section" id="projects">
+  <div class="section-head"><h2>研究・開発プロジェクト</h2><p>小さく始めて、育てていく。</p></div>
+  <div class="grid">
+   <article class="card"><div class="tag">LIFE SCIENCE / THINKING</div><h3>ミトコンドリアの共生</h3><p>異なる存在が出会い、共生し、新しい仕組みを生み出す。生命の進化と「ズレ」を手がかりに考える。</p><div class="foot">状態：対話・仮説の整理中</div></article>
+   <article class="card"><div class="tag">CREATIVE / GAME</div><h3>ボリビア上海パズル</h3><p>アンデスの文化や風景をモチーフにした、カラフルな牌のゲーム。遊びながら世界に触れる作品。</p><div class="foot">状態：試作あり · <a href="../">リポジトリ内の作品ページ</a></div></article>
+   <article class="card"><div class="tag">CREATIVE / GAME</div><h3>宇宙スイカゲーム</h3><p>小さな天体からブラックホールへ。合体と進化をテーマにしたカジュアルゲーム。</p><div class="foot">状態：試作あり · <a href="https://github.com/masakuni0313-bot/SpacePuzzle">ソースコード</a></div></article>
+   <article class="card"><div class="tag">ENGINEERING / MOBILITY</div><h3>SORA ONE</h3><p>航続距離と効率を中心に、安全性・耐久性・整備性を妥協せずに考える次世代車両コンセプト。</p><div class="foot">状態：構想・技術調査</div></article>
+  </div>
+ </section>
+ <section class="section" id="principles">
+  <div class="section-head"><h2>この研究所の約束</h2><p>自由な発想と、確かな足元。</p></div>
+  <div class="principles">
+   <div class="principle"><b>好奇心を大切に</b><span>分からないことを、分からないまま問い続けていい。</span></div>
+   <div class="principle"><b>事実と仮説を分ける</b><span>想像を楽しみながら、確かめられることは確かめる。</span></div>
+   <div class="principle"><b>安全第一・敬意を忘れない</b><span>人にも、生命にも、異なる考えにも敬意を払う。</span></div>
+  </div>
+ </section>
+ <section class="section" id="log">
+  <div class="section-head"><h2>活動記録</h2><p>ここから記録を積み重ねる。</p></div>
+  <div class="log">
+   <div class="log-item"><time datetime="2026-12-17">2026.12.17</time><div>ミニMOTHERの公開拠点を設置。研究・開発テーマを整理。</div></div>
+   <div class="log-item"><time datetime="2026-12-16">2026.12.16</time><div>GitHubにゲーム試作を保管し、共同開発の足場を整備。</div></div>
+  </div>
+ </section>
+ <section class="section"><div class="note"><strong>研究ノートについて</strong><br>ここは入口となる小さな本部。今後、各テーマの記録・資料・実験結果を個別のノートとして追加していく。未検証のアイデアは、結論ではなく仮説として残す。</div></section>
+</main>
+<footer><div class="wrap"><strong>MOTHER研究所</strong><br>まさとそらの秘密基地。ただし安全第一。<br>Ideas are seeds. Keep asking, keep learning.</div></footer>
+</body></html>
