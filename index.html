@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17152c">
+<title>¡Viva Bolivia! アニメ風上海パズル</title>
+<style>
+:root{--red:#e84b55;--yellow:#ffd84d;--green:#25a96b;--ink:#211d3d;--cream:#fff8e8}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17152c;color:#fff;font-family:"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;touch-action:manipulation}
+#app{height:100dvh;max-width:760px;margin:auto;display:flex;flex-direction:column;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#40366a,#211d3d 62%,#151326)}
+.flag{height:6px;flex:none;background:linear-gradient(to bottom,var(--red) 0 33.33%,var(--yellow) 33.33% 66.66%,var(--green) 66.66%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;background:#17152cdd;border-bottom:1px solid #ffffff28;z-index:2}
+.brand{font-size:clamp(12px,2.5vw,17px);font-weight:900;letter-spacing:.3px;color:#ffe58a;text-shadow:0 2px 8px #ff9c4d88}
+.stats{display:flex;gap:5px;align-items:center}
+.stat{min-width:49px;text-align:center;padding:3px 6px;border:1px solid #ffffff35;border-radius:8px;background:#ffffff12}
+.stat small{display:block;font-size:9px;color:#d9d3f4}.stat b{font-size:13px;color:#ffe58a}
+select,button{font:inherit}
+select{max-width:88px;background:#312b52;color:#ffe58a;border:1px solid #f4d46b;border-radius:7px;padding:5px;font-size:11px}
+#boardWrap{flex:1;min-height:0;position:relative}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+footer{display:flex;gap:6px;padding:7px;background:#17152cee;border-top:1px solid #ffffff28;z-index:2}
+.ctrl{flex:1;min-width:0;border:1px solid #ffffff35;border-radius:10px;background:linear-gradient(180deg,#51466e,#302849);color:#fff;padding:9px 3px;font-weight:800;font-size:clamp(10px,2.4vw,13px);box-shadow:0 3px 0 #171326}
+.ctrl:active{transform:translateY(2px);box-shadow:0 1px 0 #171326}
+.ctrl.on{background:linear-gradient(180deg,#238b62,#145b49)}
+.overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#141126df;backdrop-filter:blur(5px)}
+.overlay.hidden{display:none}
+h1{margin:0 0 10px;font-size:clamp(25px,7vw,42px);line-height:1.15;background:linear-gradient(90deg,#ff8d87,#ffe76c,#72e6ae);color:transparent;background-clip:text;-webkit-background-clip:text;text-shadow:0 5px 20px #ffcb6b33}
+.overlay p{max-width:440px;color:#f0eafa;line-height:1.7;font-size:13px}
+.bigbtn{border:2px solid #fff4c7;border-radius:30px;padding:13px 34px;background:linear-gradient(100deg,#e84b55,#ffcf4a,#25a96b);color:#241b35;font-weight:1000;font-size:18px;box-shadow:0 0 25px #ffd84d77;cursor:pointer}
+.tip{font-size:11px!important;color:#d8cfee!important}
+#toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:4;padding:8px 14px;border-radius:22px;border:1px solid #fff1a6;background:linear-gradient(90deg,#d94155,#e9a83c,#159c69);font-weight:900;font-size:12px;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#toast.show{opacity:1}
+@media(min-width:700px){#app{border-left:1px solid #ffffff25;border-right:1px solid #ffffff25}footer{padding:9px 14px}.ctrl{padding:10px}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div class="flag"></div>
+ <header>
+  <div class="brand">🌈 ¡Viva Bolivia!</div>
+  <div class="stats">
+   <div class="stat"><small>STAGE</small><b id="stageVal">1 / 30</b></div>
+   <div class="stat"><small>のこり</small><b id="remain">0</b></div>
+   <div class="stat"><small>SCORE</small><b id="score">0</b></div>
+   <select id="stageSelect" aria-label="ステージ"><option value="1">Stage 1</option></select>
+  </div>
+ </header>
+ <main id="boardWrap"><canvas id="game"></canvas><div id="toast"></div>
+  <section id="start" class="overlay">
+   <h1>¡Viva Bolivia!<br>上海パズル</h1>
+   <p>アンデスの仲間たちと、カラフルな牌をペアにしよう！<br>左右どちらかが空いていて、上に牌がない同じ絵柄を2枚選ぶと消せるよ。</p>
+   <button class="bigbtn" id="play">¡Vamos! はじめる</button>
+   <p class="tip">全30ステージ・13種類のボリビアモチーフ牌</p>
+  </section>
+  <section id="clear" class="overlay hidden">
+   <h1>¡Muy bien!</h1><p id="clearText">ステージクリア！</p>
+   <button class="bigbtn" id="next">つぎのステージへ ✨</button>
+  </section>
+ </main>
+ <footer>
+  <button class="ctrl" id="hint">💡 ヒント</button>
+  <button class="ctrl" id="shuffle">🔀 シャッフル</button>
+  <button class="ctrl on" id="bgm">🎵 BGM</button>
+  <button class="ctrl on" id="se">🔊 SE</button>
+  <button class="ctrl" id="restart">↻ やり直し</button>
+ </footer>
+ <div class="flag"></div>
+</div>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");
+const TYPES=[
+ {name:"カントゥータ",emoji:"🌺",c:"#ef5864",sub:"国花"},
+ {name:"アルパカ",emoji:"🦙",c:"#f4c878",sub:"アンデスの仲間"},
+ {name:"ウユニ塩湖",emoji:"🪞",c:"#77cbe8",sub:"天空の鏡"},
+ {name:"太陽の門",emoji:"☀️",c:"#f4bd45",sub:"古代遺跡"},
+ {name:"チャランゴ",emoji:"🎸",c:"#d99a57",sub:"アンデスの音色"},
+ {name:"コンドル",emoji:"🦅",c:"#a9a5c9",sub:"空の王者"},
+ {name:"ポトシ銀山",emoji:"⛰️",c:"#aeb8c9",sub:"銀の山"},
+ {name:"ディアブラーダ",emoji:"🎭",c:"#ee6b62",sub:"祭りの仮面"},
+ {name:"インカ太陽",emoji:"🌞",c:"#f3c94d",sub:"黄金の太陽"},
+ {name:"ウィパラ",emoji:"🏳️‍🌈",c:"#79c89b",sub:"七色の旗"},
+ {name:"アンデス翡翠",emoji:"💎",c:"#65cbb0",sub:"山の宝石"},
+ {name:"白銀貨",emoji:"🪙",c:"#c6c9dd",sub:"ポトシの銀"},
+ {name:"星雲ウユニ",emoji:"🌌",c:"#a89be8",sub:"星降る夜"}
+];
+let stage=1,score=0,combo=0,tiles=[],selected=null,hint=null,particles=[],started=false,bgmOn=true,seOn=true,audio=null,bgmTimer=null,anim=0,toastTimer;
+const stageSel=$("stageSelect");
+for(let i=1;i<=30;i++){let o=document.createElement("option");o.value=i;o.textContent="Stage "+i;stageSel.append(o)}
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+new ResizeObserver(resize).observe(canvas);
+function sound(freq=600,dur=.09,type="sine"){if(!seOn)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.07,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function startMusic(){if(!bgmOn||bgmTimer)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();let notes=[523,659,784,659,587,698,880,698,523,659,784,988];let i=0;bgmTimer=setInterval(()=>{if(!bgmOn)return;let n=notes[i++%notes.length];let o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.value=n;g.gain.value=.018;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.17)},260)}catch(e){}}
+function stopMusic(){clearInterval(bgmTimer);bgmTimer=null}
+function free(t){if(t.removed)return false;let above=tiles.some(a=>!a.removed&&a.z>t.z&&Math.abs(a.x-t.x)<.92&&Math.abs(a.y-t.y)<.92);if(above)return false;let left=tiles.some(a=>!a.removed&&a.z===t.z&&Math.abs(a.y-t.y)<.85&&a.x<t.x&&t.x-a.x<1.05);let right=tiles.some(a=>!a.removed&&a.z===t.z&&Math.abs(a.y-t.y)<.85&&a.x>t.x&&a.x-t.x<1.05);return !left||!right}
+function active(){return tiles.filter(t=>!t.removed)}
+function pairs(){let a=active().filter(free),out=[];for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i].type===a[j].type)out.push([a[i],a[j]]);return out}
+function layout(s){let arr=[],n=0,cols=7,rows=5;let pattern=(s-1)%6;
+for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){let keep=pattern===0?true:pattern===1?(x>0&&x<6&&y>0&&y<4):pattern===2?(Math.abs(x-3)+Math.abs(y-2)<=4):pattern===3?(y===0||y===4||x===0||x===6||((x+y)%2===0)):pattern===4?(x>=1&&x<=5&&(y===1||y===2||y===3)):((x+y)%3!==0);if(keep)arr.push({id:n++,x,y,z:0})}
+if(s%3===0){let base=arr.slice(0,Math.min(8,arr.length));base.forEach((t,i)=>arr.push({id:n++,x:t.x+.16,y:t.y+.12,z:1}))}
+let target=Math.min(42,Math.max(24,arr.length));while(arr.length>target)arr.pop();while(arr.length<target)arr.push({id:n++,x:arr.length%cols,y:Math.floor(arr.length/cols),z:0});if(arr.length%2)arr.pop();return arr}
+function init(s){stage=Math.max(1,Math.min(30,s));score=score;combo=0;selected=null;hint=null;let raw=layout(stage),maxType=Math.min(12,Math.floor((stage-1)/2)+3);let deck=[];for(let i=0;i<raw.length/2;i++){let type=Math.floor(Math.random()*(maxType+1));deck.push(type,type)}deck.sort(()=>Math.random()-.5);tiles=raw.map((t,i)=>({...t,type:deck[i],removed:false}));$("stageVal").textContent=stage+" / 30";stageSel.value=stage;update();draw()}
+function update(){$("remain").textContent=active().length;$("score").textContent=score}
+function toast(msg){let el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1700)}
+function rect(t){let w=canvas.clientWidth,h=canvas.clientHeight,cell=Math.min((w-24)/7.2,(h-28)/5.6),tw=cell*.88,th=cell*1.04;let boardW=7*cell,boardH=5*cell;return{x:(w-boardW)/2+t.x*cell+t.z*4,y:(h-boardH)/2+t.y*cell-t.z*6,w:tw,h:th}}
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function drawMascot(t,r){let cx=r.x+r.w/2,cy=r.y+r.h*.48;ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.font=`${Math.floor(r.w*.55)}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;ctx.fillText(TYPES[t.type].emoji,cx,cy);ctx.restore()}
+function tile(t){let r=rect(t),type=TYPES[t.type],isSel=selected===t.id,isHint=hint&&hint.includes(t.id);ctx.save();
+ctx.shadowColor=isSel?"#fff17a":isHint?"#70ffd0":"#080716";ctx.shadowBlur=isSel?22:isHint?18:7;ctx.shadowOffsetY=4;
+let grad=ctx.createLinearGradient(r.x,r.y,r.x+r.w,r.y+r.h);grad.addColorStop(0,"#fffef5");grad.addColorStop(.55,"#fff5dc");grad.addColorStop(1,"#e6d5b5");
+rounded(r.x,r.y,r.w,r.h,Math.max(6,r.w*.12));ctx.fillStyle=grad;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ctx.lineWidth=Math.max(1.4,r.w*.045);ctx.strokeStyle=isSel?"#fff18a":isHint?"#56e7ad":"#c89a50";ctx.stroke();
+rounded(r.x+3,r.y+3,r.w-6,r.h-6,Math.max(4,r.w*.09));ctx.strokeStyle="#e7bd6e";ctx.lineWidth=1;ctx.stroke();
+// tricolor mini ornamental bands
+let bandY=r.y+r.h*.13;ctx.fillStyle="#e84b55";ctx.fillRect(r.x+r.w*.2,bandY,r.w*.2,2);ctx.fillStyle="#f4c943";ctx.fillRect(r.x+r.w*.4,bandY,r.w*.2,2);ctx.fillStyle="#25a96b";ctx.fillRect(r.x+r.w*.6,bandY,r.w*.2,2);
+ctx.fillStyle=type.c;ctx.beginPath();ctx.arc(r.x+r.w/2,r.y+r.h*.49,r.w*.31,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.stroke();
+drawMascot(t,r);
+ctx.fillStyle="#51405b";ctx.font=`bold ${Math.max(8,r.w*.15)}px sans-serif`;ctx.textAlign="center";ctx.fillText(type.name,r.x+r.w/2,r.y+r.h*.88);
+if(!free(t)){ctx.fillStyle="#241c3880";rounded(r.x,r.y,r.w,r.h,7);ctx.fill()}else{ctx.fillStyle="#fff8c6";ctx.globalAlpha=.55;ctx.beginPath();ctx.ellipse(r.x+r.w*.25,r.y+r.h*.23,r.w*.08,r.h*.035,-.5,0,Math.PI*2);ctx.fill()}
+ctx.restore()}
+function background(){let w=canvas.clientWidth,h=canvas.clientHeight;let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,"#38305d");g.addColorStop(.55,"#252143");g.addColorStop(1,"#17162e");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);for(let i=0;i<35;i++){let x=(i*97+anim*.12)%(w+20),y=(i*53+Math.sin(anim*.02+i)*14)%h;ctx.fillStyle=["#ffe28a","#ff8c91","#83e4bd"][i%3];ctx.globalAlpha=.24;ctx.beginPath();ctx.arc(x,y,1.5+(i%3),0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ctx.font="24px sans-serif";ctx.globalAlpha=.16;ctx.fillText("🏔️",w*.04,h*.12);ctx.fillText("🌵",w*.88,h*.82);ctx.globalAlpha=1}
+function draw(){if(!ctx||!canvas.clientWidth)return;let w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);background();let sorted=active().sort((a,b)=>a.z-b.z||a.y-b.y||a.x-b.x);sorted.forEach(tile);particles=particles.filter(p=>p.life>0);particles.forEach(p=>{ctx.globalAlpha=p.life/35;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();p.x+=p.vx;p.y+=p.vy;p.life--});ctx.globalAlpha=1}
+function burst(t){let r=rect(t);for(let i=0;i<22;i++)particles.push({x:r.x+r.w/2,y:r.y+r.h/2,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:35,size:2+Math.random()*3,c:["#ffdf67","#ff778b","#6ce6b2","#a9a0ff"][i%4]})}
+function choose(t){if(!free(t))return;if(selected===null){selected=t.id;sound(660);draw();return}let a=tiles.find(x=>x.id===selected);if(a&&a.id!==t.id&&a.type===t.type&&free(a)){a.removed=true;t.removed=true;selected=null;combo++;score+=100+combo*25;burst(a);burst(t);sound(880,.13);update();if(active().length===0){$("clearText").textContent=`Stage ${stage} クリア！　スコア ${score}`;$("clear").classList.remove("hidden");stopMusic()}else if(!pairs().length){setTimeout(()=>shuffle(true),400)}}
+else{selected=t.id;sound(430)}draw()}
+canvas.addEventListener("pointerdown",e=>{if(!started||!$("clear").classList.contains("hidden"))return;let r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let list=active().sort((a,b)=>b.z-a.z||b.y-a.y||b.x-a.x);for(let t of list){let q=rect(t);if(x>=q.x-2&&x<=q.x+q.w+2&&y>=q.y-2&&y<=q.y+q.h+2){choose(t);return}}});
+function shuffle(auto=false){let a=active();if(a.length<2)return;let deck=[];for(let i=0;i<a.length/2;i++){let typ=Math.floor(Math.random()*Math.min(13,Math.floor((stage-1)/2)+4));deck.push(typ,typ)}deck.sort(()=>Math.random()-.5);a.forEach((t,i)=>t.type=deck[i]);selected=null;hint=null;if(!pairs().length){a.forEach((t,i)=>{t.x=i%7;t.y=Math.floor(i/7);t.z=0})}update();draw();toast(auto?"手詰まりを自動シャッフル！":"牌をシャッフルしたよ！");sound(520)}
+function showHint(){let p=pairs()[0];if(!p){shuffle(true);return}hint=p.map(t=>t.id);selected=null;draw();toast("光っている2枚を探してね！");sound(740)}
+$("play").onclick=()=>{started=true;$("start").classList.add("hidden");init(1);startMusic()};
+$("next").onclick=()=>{ $("clear").classList.add("hidden");init(stage===30?1:stage+1);startMusic()};
+$("hint").onclick=showHint;$("shuffle").onclick=()=>shuffle(false);$("restart").onclick=()=>{init(stage);toast("ステージをやり直したよ")};
+stageSel.onchange=()=>{init(+stageSel.value);started=true;$("start").classList.add("hidden");startMusic()};
+$("bgm").onclick=()=>{bgmOn=!bgmOn;$("bgm").classList.toggle("on",bgmOn);if(bgmOn)startMusic();else stopMusic()};
+$("se").onclick=()=>{seOn=!seOn;$("se").classList.toggle("on",seOn)};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMusic();else if(started&&bgmOn)startMusic()});
+function loop(){anim++;draw();requestAnimationFrame(loop)}
+init(1);resize();loop();
+})();
+</script>
+</body>
+</html>
